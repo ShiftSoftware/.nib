@@ -38,7 +38,7 @@ This site's own tools, in `scripts/`. They belong to this repo; change them here
 | `node scripts/media.mjs <file> <folder> <name>` | Optimizes an image, video or PDF into `media/<folder>/` |
 | `node scripts/check.mjs` | Builds the pages the way the host will, then checks them and the media |
 | `node scripts/preview.mjs` | Starts the local preview; it rebuilds on every change and shows drafts |
-| `node scripts/send.mjs "<what changed>"` | Checks, sends media to the storage, then the changes for review; prints the preview link |
+| `node scripts/send.mjs [--preview \| --done] "<what changed>"` | Checks, sends media to the storage, and saves the changes on GitHub, which builds nothing. `--preview`: also sends them for review and prints a preview link, only when the person asks for one. `--done`: sends them for review, ready to publish |
 | `node scripts/doctor.mjs` | Lists any tool missing on this computer, with the command that installs it |
 
 ## Pages

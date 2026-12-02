@@ -80,10 +80,11 @@ In Claude Code the site's hooks do all of this by themselves, on every session s
 (Claude Code does this by itself; other agents run the sync with `--fresh` once). Changes sent earlier stay on their
 own branch, and the next send makes a new one. Don't mention it. Two cases need you:
 
-- **The sync prints `UNSENT ...`:** changes that were never sent are still here, from before or from another
-  conversation open now. Ask the person, in one line: "There are unsent changes from before. Continue with them, or
-  start fresh?" Continue: carry on as they are. Fresh: put them away first, never throw them out: on `main`,
-  `git switch -c saved/<date>-<words>`; then `git add -A`, `git commit -m "Set aside"`, `git switch main`.
+- **The sync prints `UNSENT ...`:** changes that were never sent for review or published are still here, from before
+  or from another conversation open now (saved ones too). Ask the person, in one line: "There are unsent changes from
+  before. Continue with them, or start fresh?" Continue: carry on as they are. Fresh: put them away first, never throw
+  them out: when `git status` lists anything, `git switch -c saved/<date>-<words>`, `git add -A`,
+  `git commit -m "Set aside"`; then `git switch main`. Saved ones stay on their branch on GitHub.
 - **The person wants to go on with changes they already sent:** `gh pr list --author @me` finds them, then
   `git switch <branch>`.
 
@@ -107,32 +108,54 @@ Then read this site's `AGENTS.md` and `.knowledge/README.md` if you haven't in t
 5. Make sure the preview runs, in the background. It prints the address, or says
    the preview is already running. Show the person the page in your browser if you have one. The first time in a
    conversation, look for other previews left open (see Previews left open).
-6. Reply: what changed, the preview address, and "Anything else, or are you done?"
+6. Save: run the site's send with one line in English saying what changed (see The send). It keeps the work on
+   GitHub and builds nothing.
+7. Reply: what changed, the preview address on this computer, and "Anything else, or are you done?"
 
-Don't commit or send anything until the person says they are done.
+## The preview on this computer comes first
 
-## When the person is done
+The person looks at their changes on their own computer: the preview above. That is the way to see a change, every
+time. Never give a preview link they didn't ask for, and never offer one.
 
-When the person can publish (see Publishing), ask once, in one line: "Publish now, or see a preview link first?"
-Most people want to publish now; skip the question when they already said "publish". Then run the site's send
-with one line in English saying what changed. It checks, sends new media to the storage
-(see Media), starts a branch if needed, commits, brings in the latest `main`, pushes (to the person's fork when
-they can't push to the site), opens or updates the pull request, and prints the preview link the site's host
-posts on it. The `SENT` address is for you, never for the person. Act on what it prints:
+A preview link is an online copy that others can open. Every one costs the host a build, and builds are limited, so
+make one only when the person asks for a link, to share it or to open it on another device: run the send with
+`--preview`, and reply "Preview: <link>". A later change needs a new link only when they ask again.
+
+## The send
+
+The site's send with one line in English saying what changed. It checks, sends new media to the storage (see Media),
+starts a branch if needed, commits, brings in the latest `main` and pushes (to the person's fork when they can't push
+to the site). Save as often as you like: without a flag it opens nothing for review and the host builds nothing.
+
+| Run it | When | It also |
+|---|---|---|
+| `send "<what changed>"` | After each request | Nothing more. Prints `SAVED` |
+| `send --preview "<what changed>"` | The person asks for a preview link | Opens or updates the pull request, has the host build a preview of what changed, and prints the link |
+| `send --done "<what changed>"` | The person is done, or says publish | Opens or updates the pull request, ready to publish. Prints `SENT` without waiting for a preview |
+
+The host builds only when one of two small files in the site changes, and the send writes them, never you: `release`,
+which publishes the site once it reaches `main`, and `preview`, which only `--preview` writes and `--done` takes out
+again. Each holds the time it was written. The `SENT` address is for you, never for the person. Act on what it prints:
 
 | It prints | Do |
 |---|---|
-| `SENT ... PREVIEW <link>` | They chose publish now: publish at once (below), without waiting for the preview. They chose a preview: "Preview: <link>. Say publish when it looks right." They can't publish: "Sent for review. Preview: <link>" |
-| `SENT ...` with no preview | The same reply without the link. A host may not preview changes sent from a fork |
+| `SAVED` | Nothing. Don't mention it |
+| `SENT ... PREVIEW <link>` | "Preview: <link>". They can't publish: "Sent for review. Preview: <link>" |
+| `SENT ...` with no preview | After `--done`: see When the person is done. After `--preview`: tell them in one line the preview link isn't available for them; a host may not preview changes sent from a fork |
 | `CHECK FAILED ...` | Fix what the check lists, run it again |
 | `CONFLICT <files>` | Resolve them quietly (below), `git add` them, `git commit --no-edit`, run it again |
 | `MEDIA FAILED no push access` | Tell the person in one line that pictures and files can only be added by someone with access to the site |
 | `MEDIA FAILED ...` | Nothing was sent and the files are still in `media/`. A name already used: add the file again under a new name, change the page, run it again. Anything else: tell the person in one line their images couldn't be uploaded yet and an admin must look at the site's media storage |
-| `OFFLINE ...` | Tell the person in one line their changes are saved and will be sent when they are online |
+| `OFFLINE ...` | After a save: nothing, the next send takes them along. Otherwise tell the person in one line their changes are saved and will be sent when they are online |
 
-Once it prints `SENT`, stop the preview on the person's computer (see Previews left open).
+## When the person is done
 
-More changes before publishing go to the same branch and are sent the same way.
+When the person can publish (see Publishing), ask once, in one line: "Publish now?" Skip the question when they
+already said "publish". Yes: publish (below). No: run the send with `--done` and reply "Saved. Say publish when you
+want it live." They can't publish: run the send with `--done` and reply "Sent for review."
+
+Once its changes are sent with `--done` or published, stop the preview on the person's computer (see Previews left
+open). More changes before publishing go to the same branch and are saved and sent the same way.
 
 ## Publishing
 
@@ -146,15 +169,16 @@ public repos:
 | Can read, not push | Go from their fork as a pull request, and someone with push access publishes. A public repo lets anyone do this; a private one only people an admin gave read access, when the organization allows forking private repos |
 | Can't read (a private repo) | Can't be made. Tell them in one line to ask the site's admin to add their GitHub account |
 
-- **"Publish"** from someone who can push: send first if anything is unsent, then
+- **"Publish"** from someone who can push: run the send with `--done` first, then
   `gh pr merge <number> --squash --delete-branch`: always squash, so each published change is one commit on
   `main`, whatever merges and fixes its branch collected. It deletes the
   merged branch on GitHub and on the computer; then `git switch main` and `git pull --ff-only`, so the next change
   starts on a new branch. A merged branch is never reused. Stop the preview if it still runs (see Previews left
   open). Reply in one line: "Published. Live in a few minutes:
   <site address>".
-- **Straight to `main`,** only when someone who can push asks for it and there is no new media: run the check,
-  commit on `main`, `git pull --ff-only`, `git push`. Never force.
+- **Straight to `main`,** only when someone who can push asks for it and there is no new media: write the current
+  time in milliseconds into the site's `release` file (without it nothing is published), run the check, commit on
+  `main`, `git pull --ff-only`, `git push`. Never force.
 - **GitHub refuses** a merge or a push: reply "Sent for review; the site's team will publish it." Don't try another
   way.
 
@@ -166,8 +190,8 @@ not the fork), the check, the preview.
 A preview keeps running on the person's computer, even after their changes are published, until someone stops it.
 Don't leave one behind, and clear up the ones left from before.
 
-- **Stop the preview of the website you worked on,** whoever started it: once its changes are sent or published, or
-  when the person says they are done without sending. After a test, stop the one you started. Don't ask and don't
+- **Stop the preview of the website you worked on,** whoever started it: once its changes are sent with `--done` or
+  published, or when the person says they are done. After a test, stop the one you started. Don't ask and don't
   mention it. The next change starts it again.
 - **Find the ones left from before.** This prints the port and the site's folder of each preview running on the
   computer; in a folder with several websites, the website's name follows the `#`:
@@ -230,7 +254,8 @@ anything until it is decided there.
 4. **No libraries or files from other websites** in the pages, except the site's media storage and what the site's
    `AGENTS.md` allows. Write the small piece of code you need.
 5. **No pipelines of our own.** The site's host is connected to the repo and runs one command, Hugo: a branch
-   gets a preview link, and merging into `main` publishes what Hugo builds. No other build step, no deploy script. The site's one GitHub Action only copies new media to
+   gets a preview link when its `preview` file changes, and merging into `main` publishes what Hugo builds when its
+   `release` file changes (see The send). No other build step, no deploy script. The site's one GitHub Action only copies new media to
    the storage. Add no other.
 6. **Media is optimized and never replaced.** Everything a person gives you goes through the site's media
    command. With a media storage, it waits in `media/`, which Git ignores, and goes to the storage when the
@@ -241,8 +266,8 @@ anything until it is decided there.
 7. **Keys live only in the repo's GitHub secrets.** Never in a file, a page, a chat or on the person's computer. A
    site that needs a key somewhere else records where and why in its `.knowledge/`.
 8. **When you get something wrong twice, add a rule or a check:** in the site's `AGENTS.md` or its check. If it applies to every site, propose it to `.nib`.
-9. **Non-technical people never need to leave their agent.** Show changes in the preview and give preview links,
-   not GitHub, dashboards or editors.
+9. **Non-technical people never need to leave their agent.** Show changes in the preview on their computer, and
+   preview links when they ask for one, never GitHub, dashboards or editors.
 10. **Data that lives in another system stays there.** A live list or a form comes from that system's API or web
     component, not from a copy in the pages.
 11. **Publishing follows GitHub access.** Only someone whose account can push publishes: by merging their pull

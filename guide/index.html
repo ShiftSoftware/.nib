@@ -279,7 +279,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padd
     <li><b>Media is optimized and never replaced.</b><span>Everything goes through the media script; a new version gets a new name.</span></li>
     <li><b>Keys live only in GitHub secrets.</b><span>Never in a file, a page, a chat or on a computer.</span></li>
     <li><b>A mistake twice becomes a rule or a check.</b><span>Not a new tool.</span></li>
-    <li><b>You never leave your agent.</b><span>You see changes in a preview and get a preview link, not GitHub or a dashboard.</span></li>
+    <li><b>You never leave your agent.</b><span>You see changes in a preview on your computer, and get a preview link when you ask for one, not GitHub or a dashboard.</span></li>
     <li><b>Live data stays in its system.</b><span>Lists and forms come from that system, not from a copy.</span></li>
     <li><b>Publishing follows GitHub access.</b><span>If your account can push, you publish. If not, your changes go from your fork and the site's team publishes.</span></li>
   </ol>
@@ -332,7 +332,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padd
         {t:"You", end:true},
         {t:"Your agent", agent:true, why:"Understands the request, edits the pages, follows AGENTS.md, runs the check and shows you a preview.", now:"This is the one new layer, and it's the one you talk to."},
         {t:"The files", agent:true, why:"One plain HTML file per page, with CSS and JavaScript, as the browser gets them once the shared head, menu and footer are added.", now:"What is in the repo is what you see on the site. Images and video are in the site's storage."},
-        {t:"Host", agent:true, why:"The site's host serves the files, from wherever the site chooses.", now:"Copies the files when a change is merged, and gives every branch a preview link. Its only build is Hugo."},
+        {t:"Host", agent:true, why:"The site's host serves the files, from wherever the site chooses.", now:"Copies the files when a change is merged, and gives a branch a preview link when someone asks for one. Its only build is Hugo."},
         {t:"Browser", end:true}
       ],
       tools:"Git, Node.js, ffmpeg: installed once by your agent"
@@ -367,8 +367,8 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padd
     {t:"Edit the page", who:"Your agent", body:"It finds the place by searching for the text, adds the image with a description and its real size, and touches nothing else.", term:`<span class="c">&lt;!-- brands.html --&gt;</span>\n&lt;img src="media/pages/brands/showroom-01.avif"\n     alt="The new showroom" width="1600" height="1200"&gt;`},
     {t:"Check", who:"Your agent", body:"The check builds the pages and runs in a second over every one: links, images, search tags, media. If something is wrong, the agent fixes it before you see anything.", term:`<span class="c">$</span> node scripts/check.mjs\n<span class="g">12 pages checked: 0 errors, 0 warnings.</span>`},
     {t:"Show you", who:"Your agent", body:"The agent opens the page in the local preview. You look, and ask for changes if you want them.", say:"Looks good, I'm done."},
-    {t:"Send for review", who:"Your agent", body:"Only now, because you said you're done: one command has GitHub copy the new photo to the storage, then commits, opens a pull request, and waits for the host's preview link.", term:`<span class="c">$</span> node scripts/send.mjs "Add the showroom photo to Brands"\n<span class="g">SENT</span> https://github.com/…/pull/42\n<span class="g">PREVIEW</span> https://edit-showroom-photo.preview.example`},
-    {t:"Publish", who:"You, or the site's team", body:"If your GitHub account can push, you say publish and the agent merges. If not, the site's team opens the preview link and publishes. The host runs Hugo, copies the files, and the change is live.", say:"Publish."}
+    {t:"Send for review", who:"Your agent", body:"Your changes are saved on GitHub after each request, with nothing built. Now, because you said you're done: one command has GitHub copy the new photo to the storage, then commits and opens a pull request. A preview link is made only when you ask for one.", term:`<span class="c">$</span> node scripts/send.mjs --done "Add the showroom photo to Brands"\n<span class="g">SENT</span> https://github.com/…/pull/42`},
+    {t:"Publish", who:"You, or the site's team", body:"If your GitHub account can push, you say publish and the agent merges. If not, the site's team reviews it and publishes. The host runs Hugo, copies the files, and the change is live.", say:"Publish."}
   ];
   const steplist = document.getElementById("steplist"), stepbody = document.getElementById("stepbody");
   let step = 0;
