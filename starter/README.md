@@ -17,7 +17,7 @@ I'm not technical: do every step yourself and keep each message to me to one sho
 
 1. Open this folder in your agent and ask for what you want. Attach pictures or files when you have them.
 2. The agent shows you the change on your computer and asks if you're done.
-3. Say you're done. The agent sends your changes and gives you a preview link.
+3. Ask for a preview link only when you want to share the change or open it on another device.
 4. Say publish when it looks right. If your account can't publish this site, the site's team reviews and
    publishes it.
 
